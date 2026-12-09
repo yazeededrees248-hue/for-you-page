@@ -400,77 +400,57 @@ function wait(ms){
   return new Promise(function(res){ setTimeout(res, ms); });
 }
 
+function parseForm(r){
+  return r.text().then(function(t){
+    var j = null;
+    try { j = JSON.parse(t); } catch (e) {}
+    return !!(r.ok && j && String(j.success) === 'true');
+  });
+}
+
 function postJson(url, payload){
   return fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
     body: JSON.stringify(payload)
-  }).then(function(r){
-    return r.text().then(function(t){
-      var j = null;
-      try { j = JSON.parse(t); } catch (e) {}
-      return !!(r.ok && j && String(j.success) === 'true');
-    });
-  });
+  }).then(parseForm);
 }
 
-function sendJson(url, payload, left){
-  return postJson(url, payload).then(function(ok){
+function postForm(url, payload){
+  var parts = [];
+  for (var k in payload) {
+    if (!payload.hasOwnProperty(k)) continue;
+    parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(payload[k]));
+  }
+  return fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
+    body: parts.join('&')
+  }).then(parseForm);
+}
+
+function tryPost(url, payload, left, asForm){
+  var go = asForm ? postForm : postJson;
+  return go(url, payload).then(function(ok){
     if (ok) return true;
     if (left <= 1) return false;
-    return wait(1200).then(function(){ return sendJson(url, payload, left - 1); });
+    return wait(1200).then(function(){ return tryPost(url, payload, left - 1, asForm); });
   }, function(){
     if (left <= 1) return false;
-    return wait(1200).then(function(){ return sendJson(url, payload, left - 1); });
-  });
-}
-
-function sendForm(url, fields){
-  return new Promise(function(res){
-    var name = 'sf' + (new Date().getTime());
-    var frame = document.createElement('iframe');
-    frame.name = name;
-    frame.style.display = 'none';
-    document.body.appendChild(frame);
-    var form = document.createElement('form');
-    form.method = 'POST';
-    form.action = url;
-    form.target = name;
-    form.acceptCharset = 'UTF-8';
-    form.style.display = 'none';
-    for (var k in fields) {
-      if (!fields.hasOwnProperty(k)) continue;
-      var input = document.createElement('input');
-      input.type = 'hidden';
-      input.name = k;
-      input.value = fields[k];
-      form.appendChild(input);
-    }
-    document.body.appendChild(form);
-    var ended = false;
-    function finish(ok){
-      if (ended) return;
-      ended = true;
-      setTimeout(function(){
-        if (form.parentNode) form.parentNode.removeChild(form);
-        if (frame.parentNode) frame.parentNode.removeChild(frame);
-      }, 500);
-      res(ok);
-    }
-    frame.onload = function(){ finish(true); };
-    setTimeout(function(){ finish(false); }, 20000);
-    try { form.submit(); } catch (e) { finish(false); }
+    return wait(1200).then(function(){ return tryPost(url, payload, left - 1, asForm); });
   });
 }
 
 function deliver(subject, message){
-  var payload = { access_key: CONFIG.accessKey, subject: subject, message: message, botcheck: false };
-  return sendJson(CONFIG.formEndpoint, payload, 3).then(function(ok){
+  var json = { access_key: CONFIG.accessKey, subject: subject, message: message, botcheck: false };
+  var form = { access_key: CONFIG.accessKey, subject: subject, message: message };
+  return tryPost(CONFIG.formEndpoint, json, 3, false).then(function(ok){
     if (ok) return true;
-    if (CONFIG.formEndpoint2) {
-      return sendForm(CONFIG.formEndpoint2, { 'form-name': 'note', subject: subject, message: message });
-    }
-    return sendForm(CONFIG.formEndpoint, { access_key: CONFIG.accessKey, subject: subject, message: message });
+    return tryPost(CONFIG.formEndpoint, form, 2, true).then(function(ok2){
+      if (ok2) return true;
+      if (!CONFIG.formEndpoint2) return false;
+      return tryPost(CONFIG.formEndpoint2, { subject: subject, message: message }, 2, true);
+    });
   });
 }
 
