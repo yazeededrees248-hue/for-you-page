@@ -776,14 +776,6 @@ function sendNote(){
     btn.disabled = false;
     fallbackCopy();
     noteMsg('بياخد وقت. الكلام اتنسخ، ابعتهوله.', true);
-  }, 45000);
-  var slow = setTimeout(function(){ if (!done) noteMsg('بياخد وقت، استني شوية...', false); }, 20000);
-  var give = setTimeout(function(){
-    if (done) return;
-    done = true;
-    btn.disabled = false;
-    fallbackCopy();
-    noteMsg('بياخد وقت. الكلام اتنسخ، ابعتهوله.', true);
   }, 60000);
   deliver(CONFIG.mailSubject, CONFIG.notesFromText + visitor + '\n\n' + t).then(function(ok){
     if (done) return;
