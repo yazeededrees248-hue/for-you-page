@@ -106,23 +106,10 @@ textarea:focus-visible{border-color:var(--accent);box-shadow:0 0 0 4px color-mix
     </svg>
     <h1>الموقع ده ليكي إنتي بس</h1>
     <p class="sub">اكتبي كلمة السر، ورا كل باب مفاجأة</p>
+    <input id="who" type="text" dir="auto" autocomplete="off" aria-label="اسمك" placeholder="اسمك">
     <input id="pw" type="password" dir="auto" autocomplete="off" aria-label="كلمة السر" placeholder="كلمة السر">
     <button id="go" class="cta on" type="button">افتحي</button>
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
-  </section>
-
-  <section class="card" id="namecard" style="display:none">
-    <svg class="lock" viewBox="0 0 64 64" aria-hidden="true">
-      <path d="M32 56C14 43 7 33 7 23.5 7 16.5 12.4 11 19 11c5 0 9.2 2.7 13 8 3.8-5.3 8-8 13-8 6.6 0 12 5.5 12 12.5C57 33 50 43 32 56z" fill="#e63d78"/>
-      <circle cx="24" cy="26" r="2.6" fill="#fff" opacity=".85"/>
-      <circle cx="40" cy="26" r="2.6" fill="#fff" opacity=".85"/>
-      <path d="M24 36c2.6 3 5.2 4.5 8 4.5s5.4-1.5 8-4.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
-    </svg>
-    <h1 id="ntitle">اسمك إيه؟</h1>
-    <p class="sub" id="nsub">اكتبي اسمك الأول، وبعدين ندخل.</p>
-    <input id="who" type="text" dir="auto" autocomplete="off" aria-label="اسمك" placeholder="اسمك">
-    <button id="goname" class="cta on" type="button">يلا بينا</button>
-    <p class="msg" id="nmsg" role="status" aria-live="polite"></p>
   </section>
 
   <section class="card" id="wrap" style="display:none">
@@ -240,9 +227,6 @@ var CONFIG = {
   openNameText: " — الاسم: ",
   nameLabel: "اسمك",
   nameError: "اكتبي اسمك الأول",
-  nameTitle: "اسمك إيه؟",
-  nameSub: "اكتبي اسمك الأول، وبعدين ندخل.",
-  nameGo: "يلا بينا",
   notesFromText: "من "
 };
 
@@ -430,22 +414,15 @@ function notifyOpen(){
   } catch (e) {}
 }
 
-function askName(){
+function unlockPage(){
   var lock = document.getElementById('lock');
   lock.classList.add('out');
+  notifyOpen();
   setTimeout(function(){
     lock.style.display = 'none';
-    document.getElementById('namecard').style.display = 'block';
-    document.getElementById('who').focus();
+    document.getElementById('wrap').style.display = 'block';
+    startLevel(1);
   }, reduce ? 0 : 450);
-}
-
-function openPage(){
-  initAudio();
-  notifyOpen();
-  document.getElementById('namecard').style.display = 'none';
-  document.getElementById('wrap').style.display = 'block';
-  startLevel(1);
 }
 
 function startLevel(n){
@@ -771,13 +748,23 @@ document.getElementById('copynote').addEventListener('click', copyNote);
 document.getElementById('sendnote').addEventListener('click', sendNote);
 
 function check(){
+  var who = document.getElementById('who');
   var pw = document.getElementById('pw');
   var msg = document.getElementById('msg');
   var lock = document.getElementById('lock');
+  visitor = who.value.trim();
+  if (!visitor) {
+    msg.textContent = CONFIG.nameError;
+    msg.className = 'msg err';
+    lock.classList.remove('shake');
+    void lock.offsetWidth;
+    lock.classList.add('shake');
+    who.focus();
+    return;
+  }
   if (norm(pw.value) === norm(CONFIG.password)) {
-    msg.textContent = '';
-    msg.className = 'msg';
-    askName();
+    initAudio();
+    unlockPage();
     return;
   }
   msg.textContent = 'كلمة السر غلط، جرّبي تاني';
@@ -788,37 +775,13 @@ function check(){
   pw.select();
 }
 
-function submitName(){
-  var who = document.getElementById('who');
-  var nmsg = document.getElementById('nmsg');
-  var card = document.getElementById('namecard');
-  visitor = who.value.trim();
-  if (!visitor) {
-    nmsg.textContent = CONFIG.nameError;
-    nmsg.className = 'msg err';
-    card.classList.remove('shake');
-    void card.offsetWidth;
-    card.classList.add('shake');
-    who.focus();
-    return;
-  }
-  openPage();
-}
-
 document.querySelector('#notes h2').textContent = CONFIG.notesTitle;
 document.querySelector('#notes .hint').textContent = CONFIG.notesHint;
 document.querySelector('#notesend').textContent = CONFIG.notesSend;
 document.getElementById('note').placeholder = CONFIG.notesPlaceholder;
 document.getElementById('who').placeholder = CONFIG.nameLabel;
 document.getElementById('who').setAttribute('aria-label', CONFIG.nameLabel);
-document.getElementById('ntitle').textContent = CONFIG.nameTitle;
-document.getElementById('nsub').textContent = CONFIG.nameSub;
-document.getElementById('goname').textContent = CONFIG.nameGo;
 document.getElementById('go').addEventListener('click', check);
-document.getElementById('goname').addEventListener('click', submitName);
-document.getElementById('who').addEventListener('keydown', function(e){
-  if (e.key === 'Enter') { e.preventDefault(); submitName(); }
-});
 document.getElementById('pw').addEventListener('keydown', function(e){
   if (e.key === 'Enter') { e.preventDefault(); check(); }
 });
