@@ -414,21 +414,9 @@ function notifyOpen(){
   } catch (e) {}
 }
 
-function saveVisitor(){
-  try { localStorage.setItem('lovepage-name', visitor); } catch (e) {}
-}
-
-function loadVisitor(){
-  try {
-    var v = localStorage.getItem('lovepage-name');
-    if (v) document.getElementById('who').value = v;
-  } catch (e) {}
-}
-
 function unlockPage(){
   var lock = document.getElementById('lock');
   lock.classList.add('out');
-  saveVisitor();
   notifyOpen();
   setTimeout(function(){
     lock.style.display = 'none';
@@ -793,7 +781,6 @@ document.querySelector('#notesend').textContent = CONFIG.notesSend;
 document.getElementById('note').placeholder = CONFIG.notesPlaceholder;
 document.getElementById('who').placeholder = CONFIG.nameLabel;
 document.getElementById('who').setAttribute('aria-label', CONFIG.nameLabel);
-loadVisitor();
 document.getElementById('go').addEventListener('click', check);
 document.getElementById('pw').addEventListener('keydown', function(e){
   if (e.key === 'Enter') { e.preventDefault(); check(); }
