@@ -222,6 +222,8 @@ var CONFIG = {
   formEndpoint: "https://api.web3forms.com/submit",
   accessKey: "48f6bb32-76b2-402b-b245-5a6c06420a9a",
   formEndpoint2: "",
+  copyManual: "الكلام متعلم عليه. دوسي عليه مطولاً واختاري نسخ.",
+  sendManual: "مقدرتش أبعت. الكلام متعلم عليه، دوسي عليه مطولاً واختاري نسخ.",
   mailSubject: "كلام جديد من صفحة ياسمين",
   openSubject: "زيارة",
   openText: "الصفحة اتفتحت الساعة ",
@@ -721,25 +723,50 @@ function noteMsg(text, bad){
   m.className = bad ? 'msg err' : 'msg';
 }
 
-function fallbackCopy(){
-  var el = noteEl();
+function selectAll(el){
   el.focus();
   el.select();
-  try { document.execCommand('copy'); } catch (e) {}
-  el.setSelectionRange(el.value.length, el.value.length);
-  el.blur();
+  if (el.setSelectionRange) {
+    try { el.setSelectionRange(0, el.value.length); } catch (e) {}
+  }
+  try { el.scrollIntoView(false); } catch (e) {}
+}
+
+function copyText(text, okFn, failFn){
+  var el = noteEl();
+  var legacy = function(){
+    var ok = false;
+    el.focus();
+    el.select();
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    if (ok) {
+      el.setSelectionRange(el.value.length, el.value.length);
+      el.blur();
+      okFn();
+    } else {
+      selectAll(el);
+      failFn();
+    }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(okFn, legacy);
+  } else {
+    legacy();
+  }
+}
+
+function fallbackCopy(){
+  copyText(CONFIG.notesFromText + visitor + '\n\n' + noteEl().value.trim(), function(){}, function(){});
 }
 
 function copyNote(){
   var t = noteEl().value.trim();
   if (!t) { noteMsg('لسه مفيش كلام.', true); return; }
-  var done = function(){ noteMsg('اتنسخ. ابعتهوله على واتساب.', false); };
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(t).then(done, function(){ fallbackCopy(); done(); });
-  } else {
-    fallbackCopy();
-    done();
-  }
+  copyText(CONFIG.notesFromText + visitor + '\n\n' + t, function(){
+    noteMsg('اتنسخ. ابعتهوله على واتساب.', false);
+  }, function(){
+    noteMsg(CONFIG.copyManual, true);
+  });
 }
 
 function sendNote(){
@@ -754,8 +781,11 @@ function sendNote(){
     if (done) return;
     done = true;
     btn.disabled = false;
-    fallbackCopy();
-    noteMsg('بياخد وقت. الكلام اتنسخ، ابعتهوله.', true);
+    copyText(CONFIG.notesFromText + visitor + '\n\n' + t, function(){
+      noteMsg('بياخد وقت. الكلام اتنسخ، ابعتهوله.', true);
+    }, function(){
+      noteMsg(CONFIG.sendManual, true);
+    });
   }, 60000);
   deliver(CONFIG.mailSubject, CONFIG.notesFromText + visitor + '\n\n' + t).then(function(ok){
     if (done) return;
@@ -766,8 +796,11 @@ function sendNote(){
     if (ok) {
       noteMsg('وصل.', false);
     } else {
-      fallbackCopy();
-      noteMsg('مقدرتش أبعت. الكلام اتنسخ، ابعتهوله.', true);
+      copyText(CONFIG.notesFromText + visitor + '\n\n' + t, function(){
+        noteMsg('مقدرتش أبعت. الكلام اتنسخ، ابعتهوله.', true);
+      }, function(){
+        noteMsg(CONFIG.sendManual, true);
+      });
     }
   });
 }
