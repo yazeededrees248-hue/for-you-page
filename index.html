@@ -33,6 +33,7 @@ h2{font-family:"Aref Ruqaa","Amiri",serif;font-weight:700;font-size:1.45rem;line
 .hint{margin:0 0 14px;color:var(--soft);font-size:.95rem;line-height:1.7}
 input{width:100%;font:inherit;font-size:1.1rem;text-align:center;padding:13px 14px;border-radius:16px;border:2px solid var(--bg2);background:#fff;color:#5a1232;outline:none}
 input:focus-visible{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 30%,transparent)}
+#who{margin-bottom:10px}
 button{font:inherit}
 .cta{width:100%;font-weight:700;font-size:1.1rem;padding:13px;border:0;border-radius:16px;background:var(--accent);color:var(--onaccent);cursor:pointer;margin-top:14px;display:none}
 .cta.on{display:block;animation:pop .5s both}
@@ -105,6 +106,7 @@ textarea:focus-visible{border-color:var(--accent);box-shadow:0 0 0 4px color-mix
     </svg>
     <h1>الموقع ده ليكي إنتي بس</h1>
     <p class="sub">اكتبي كلمة السر، ورا كل باب مفاجأة</p>
+    <input id="who" type="text" dir="auto" autocomplete="off" aria-label="اسمك" placeholder="اسمك">
     <input id="pw" type="password" dir="auto" autocomplete="off" aria-label="كلمة السر" placeholder="كلمة السر">
     <button id="go" class="cta on" type="button">افتحي</button>
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
@@ -221,13 +223,18 @@ var CONFIG = {
   accessKey: "48f6bb32-76b2-402b-b245-5a6c06420a9a",
   mailSubject: "كلام جديد من صفحة ياسمين",
   openSubject: "زيارة",
-  openText: "الصفحة اتفتحت الساعة "
+  openText: "الصفحة اتفتحت الساعة ",
+  openNameText: " — الاسم: ",
+  nameLabel: "اسمك",
+  nameError: "اكتبي اسمك الأول",
+  notesFromText: "من "
 };
 
 var heartsEl = document.getElementById('hearts');
 var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var LEVELS = CONFIG.name ? 5 : 4;
 var openSent = false;
+var visitor = '';
 
 function addHeart(burst){
   var s = document.createElement('span');
@@ -400,16 +407,28 @@ function notifyOpen(){
       body: JSON.stringify({
         access_key: CONFIG.accessKey,
         subject: CONFIG.openSubject,
-        message: CONFIG.openText + two(d.getHours()) + ':' + two(d.getMinutes()),
+        message: CONFIG.openText + two(d.getHours()) + ':' + two(d.getMinutes()) + CONFIG.openNameText + visitor,
         botcheck: false
       })
     }).catch(function(){});
   } catch (e) {}
 }
 
+function saveVisitor(){
+  try { localStorage.setItem('lovepage-name', visitor); } catch (e) {}
+}
+
+function loadVisitor(){
+  try {
+    var v = localStorage.getItem('lovepage-name');
+    if (v) document.getElementById('who').value = v;
+  } catch (e) {}
+}
+
 function unlockPage(){
   var lock = document.getElementById('lock');
   lock.classList.add('out');
+  saveVisitor();
   notifyOpen();
   setTimeout(function(){
     lock.style.display = 'none';
@@ -709,7 +728,7 @@ function sendNote(){
     body: JSON.stringify({
       access_key: CONFIG.accessKey,
       subject: CONFIG.mailSubject,
-      message: t,
+      message: CONFIG.notesFromText + visitor + '\n\n' + t,
       botcheck: false
     })
   }).then(function(r){ return r.json(); }).then(function(res){
@@ -741,8 +760,20 @@ document.getElementById('copynote').addEventListener('click', copyNote);
 document.getElementById('sendnote').addEventListener('click', sendNote);
 
 function check(){
+  var who = document.getElementById('who');
   var pw = document.getElementById('pw');
   var msg = document.getElementById('msg');
+  var lock = document.getElementById('lock');
+  visitor = who.value.trim();
+  if (!visitor) {
+    msg.textContent = CONFIG.nameError;
+    msg.className = 'msg err';
+    lock.classList.remove('shake');
+    void lock.offsetWidth;
+    lock.classList.add('shake');
+    who.focus();
+    return;
+  }
   if (norm(pw.value) === norm(CONFIG.password)) {
     initAudio();
     unlockPage();
@@ -750,7 +781,6 @@ function check(){
   }
   msg.textContent = 'كلمة السر غلط، جرّبي تاني';
   msg.className = 'msg err';
-  var lock = document.getElementById('lock');
   lock.classList.remove('shake');
   void lock.offsetWidth;
   lock.classList.add('shake');
@@ -761,6 +791,9 @@ document.querySelector('#notes h2').textContent = CONFIG.notesTitle;
 document.querySelector('#notes .hint').textContent = CONFIG.notesHint;
 document.querySelector('#notesend').textContent = CONFIG.notesSend;
 document.getElementById('note').placeholder = CONFIG.notesPlaceholder;
+document.getElementById('who').placeholder = CONFIG.nameLabel;
+document.getElementById('who').setAttribute('aria-label', CONFIG.nameLabel);
+loadVisitor();
 document.getElementById('go').addEventListener('click', check);
 document.getElementById('pw').addEventListener('keydown', function(e){
   if (e.key === 'Enter') { e.preventDefault(); check(); }
