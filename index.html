@@ -182,6 +182,7 @@ textarea:focus-visible{border-color:var(--accent);box-shadow:0 0 0 4px color-mix
         <button class="btn2 ghost" id="sendnote" type="button">ابعتيها</button>
       </div>
       <p class="msg" id="notemsg" role="status" aria-live="polite"></p>
+      <p class="note-send" id="shareline" style="display:none;cursor:pointer;text-decoration:underline" role="button" tabindex="0"></p>
       <p class="note-send" id="notesend"></p>
     </section>
   </section>
@@ -222,6 +223,7 @@ var CONFIG = {
   formEndpoint: "https://api.web3forms.com/submit",
   accessKey: "48f6bb32-76b2-402b-b245-5a6c06420a9a",
   formEndpoint2: "",
+  shareLine: "ابعتيها من هنا",
   copyManual: "الكلام متعلم عليه. دوسي عليه مطولاً واختاري نسخ.",
   sendManual: "مقدرتش أبعت. الكلام متعلم عليه، دوسي عليه مطولاً واختاري نسخ.",
   mailSubject: "كلام جديد من صفحة ياسمين",
@@ -769,6 +771,27 @@ function copyNote(){
   });
 }
 
+function shareText(text){
+  if (navigator.share) {
+    try { navigator.share({ text: text }); } catch (e) {}
+  } else {
+    copyText(text, function(){ noteMsg('اتنسخ. ابعتهوله على واتساب.', false); }, function(){ noteMsg(CONFIG.copyManual, true); });
+  }
+}
+
+function showShare(text){
+  var line = document.getElementById('shareline');
+  if (!line) return;
+  line.textContent = CONFIG.shareLine;
+  line.style.display = 'block';
+  line.onclick = function(){ shareText(text); };
+}
+
+function hideShare(){
+  var line = document.getElementById('shareline');
+  if (line) line.style.display = 'none';
+}
+
 function sendNote(){
   var t = noteEl().value.trim();
   if (!t) { noteMsg('لسه مفيش كلام.', true); return; }
@@ -794,6 +817,7 @@ function sendNote(){
     clearTimeout(give);
     btn.disabled = false;
     if (ok) {
+      hideShare();
       noteMsg('وصل.', false);
     } else {
       copyText(CONFIG.notesFromText + visitor + '\n\n' + t, function(){
@@ -801,6 +825,7 @@ function sendNote(){
       }, function(){
         noteMsg(CONFIG.sendManual, true);
       });
+      showShare(CONFIG.notesFromText + visitor + '\n\n' + t);
     }
   });
 }
