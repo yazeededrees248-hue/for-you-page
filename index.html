@@ -221,6 +221,7 @@ var CONFIG = {
   notesSend: "لما تدوسي «ابعتيها» الكلام بيوصلني أنا على طول. ولو مكتبتيش، بيفضل محفوظ على موبايلك ومحدش بيشوفه غيرك.",
   formEndpoint: "https://api.web3forms.com/submit",
   accessKey: "48f6bb32-76b2-402b-b245-5a6c06420a9a",
+  formEndpoint2: "",
   mailSubject: "كلام جديد من صفحة ياسمين",
   openSubject: "زيارة",
   openText: "الصفحة اتفتحت الساعة ",
@@ -395,23 +396,89 @@ function show(id){
   document.getElementById(id).classList.add('on');
 }
 
+function wait(ms){
+  return new Promise(function(res){ setTimeout(res, ms); });
+}
+
+function postJson(url, payload){
+  return fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify(payload)
+  }).then(function(r){
+    return r.text().then(function(t){
+      var j = null;
+      try { j = JSON.parse(t); } catch (e) {}
+      return !!(r.ok && j && String(j.success) === 'true');
+    });
+  });
+}
+
+function sendJson(url, payload, left){
+  return postJson(url, payload).then(function(ok){
+    if (ok) return true;
+    if (left <= 1) return false;
+    return wait(1200).then(function(){ return sendJson(url, payload, left - 1); });
+  }, function(){
+    if (left <= 1) return false;
+    return wait(1200).then(function(){ return sendJson(url, payload, left - 1); });
+  });
+}
+
+function sendForm(url, fields){
+  return new Promise(function(res){
+    var name = 'sf' + (new Date().getTime());
+    var frame = document.createElement('iframe');
+    frame.name = name;
+    frame.style.display = 'none';
+    document.body.appendChild(frame);
+    var form = document.createElement('form');
+    form.method = 'POST';
+    form.action = url;
+    form.target = name;
+    form.acceptCharset = 'UTF-8';
+    form.style.display = 'none';
+    for (var k in fields) {
+      if (!fields.hasOwnProperty(k)) continue;
+      var input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = k;
+      input.value = fields[k];
+      form.appendChild(input);
+    }
+    document.body.appendChild(form);
+    var ended = false;
+    function finish(ok){
+      if (ended) return;
+      ended = true;
+      setTimeout(function(){
+        if (form.parentNode) form.parentNode.removeChild(form);
+        if (frame.parentNode) frame.parentNode.removeChild(frame);
+      }, 500);
+      res(ok);
+    }
+    frame.onload = function(){ finish(true); };
+    setTimeout(function(){ finish(false); }, 20000);
+    try { form.submit(); } catch (e) { finish(false); }
+  });
+}
+
+function deliver(subject, message){
+  var payload = { access_key: CONFIG.accessKey, subject: subject, message: message, botcheck: false };
+  return sendJson(CONFIG.formEndpoint, payload, 3).then(function(ok){
+    if (ok) return true;
+    if (CONFIG.formEndpoint2) {
+      return sendForm(CONFIG.formEndpoint2, { 'form-name': 'note', subject: subject, message: message });
+    }
+    return sendForm(CONFIG.formEndpoint, { access_key: CONFIG.accessKey, subject: subject, message: message });
+  });
+}
+
 function notifyOpen(){
   if (openSent) return;
   openSent = true;
   var d = new Date();
-  try {
-    fetch(CONFIG.formEndpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      keepalive: true,
-      body: JSON.stringify({
-        access_key: CONFIG.accessKey,
-        subject: CONFIG.openSubject,
-        message: CONFIG.openText + two(d.getHours()) + ':' + two(d.getMinutes()) + CONFIG.openNameText + visitor,
-        botcheck: false
-      })
-    }).catch(function(){});
-  } catch (e) {}
+  deliver(CONFIG.openSubject, CONFIG.openText + two(d.getHours()) + ':' + two(d.getMinutes()) + CONFIG.openNameText + visitor);
 }
 
 function unlockPage(){
@@ -710,35 +777,26 @@ function sendNote(){
     fallbackCopy();
     noteMsg('بياخد وقت. الكلام اتنسخ، ابعتهوله.', true);
   }, 45000);
-  fetch(CONFIG.formEndpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-    body: JSON.stringify({
-      access_key: CONFIG.accessKey,
-      subject: CONFIG.mailSubject,
-      message: CONFIG.notesFromText + visitor + '\n\n' + t,
-      botcheck: false
-    })
-  }).then(function(r){ return r.json(); }).then(function(res){
+  var slow = setTimeout(function(){ if (!done) noteMsg('بياخد وقت، استني شوية...', false); }, 20000);
+  var give = setTimeout(function(){
+    if (done) return;
+    done = true;
+    btn.disabled = false;
+    fallbackCopy();
+    noteMsg('بياخد وقت. الكلام اتنسخ، ابعتهوله.', true);
+  }, 60000);
+  deliver(CONFIG.mailSubject, CONFIG.notesFromText + visitor + '\n\n' + t).then(function(ok){
     if (done) return;
     done = true;
     clearTimeout(slow);
     clearTimeout(give);
     btn.disabled = false;
-    if (String(res.success) === 'true') {
+    if (ok) {
       noteMsg('وصل.', false);
     } else {
       fallbackCopy();
       noteMsg('مقدرتش أبعت. الكلام اتنسخ، ابعتهوله.', true);
     }
-  }).catch(function(){
-    if (done) return;
-    done = true;
-    clearTimeout(slow);
-    clearTimeout(give);
-    btn.disabled = false;
-    fallbackCopy();
-    noteMsg('مقدرتش أبعت. الكلام اتنسخ، ابعتهوله.', true);
   });
 }
 
