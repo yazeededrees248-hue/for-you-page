@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<title>ليكي وبس ♥</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffd6e4;--bg2:#ffb3cd;--ink:#6b1d3f;--soft:#9c3560;--card:#fff6fa;--accent:#e63d78;--onaccent:#fff;--heart:#ff6f9f;--shadow:rgba(214,60,120,.28);--tile:#ffe3ee;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#8f2a58;--bg2:#6e1b44;--ink:#ffe6f0;--soft:#ffc3d8;--card:#a63468;--accent:#ff9ac0;--onaccent:#5a1232;--heart:#ffb0cb;--shadow:rgba(40,0,20,.4);--tile:#b84277}
+}
+:root[data-theme="dark"]{--bg:#8f2a58;--bg2:#6e1b44;--ink:#ffe6f0;--soft:#ffc3d8;--card:#a63468;--accent:#ff9ac0;--onaccent:#5a1232;--heart:#ffb0cb;--shadow:rgba(40,0,20,.4);--tile:#b84277}
+html{height:100%}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px 18px;
+  font-family:"Tajawal","Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);
+  background:radial-gradient(120% 90% at 50% 0%,var(--bg) 0%,var(--bg2) 100%) fixed;background-color:var(--bg);overflow-x:hidden}
+.hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.h{position:absolute;bottom:-12%;color:var(--heart);opacity:.0;animation:rise var(--d) linear var(--delay) infinite;line-height:1}
+@keyframes rise{0%{transform:translateY(0) rotate(-8deg);opacity:0}12%{opacity:.7}88%{opacity:.55}100%{transform:translateY(-118vh) rotate(10deg);opacity:0}}
+main{position:relative;z-index:1;width:100%;max-width:380px}
+.card{background:var(--card);border-radius:30px;padding:28px 22px 24px;text-align:center;box-shadow:0 18px 50px var(--shadow);transition:transform .5s ease,opacity .5s ease}
+.card.out{transform:scale(.92) translateY(-14px);opacity:0}
+.lock{width:64px;height:64px;margin:0 auto 10px;display:block}
+h1{font-family:"Aref Ruqaa","Amiri",serif;font-weight:700;font-size:2.1rem;line-height:1.3;margin:0 0 6px;color:var(--ink)}
+h2{font-family:"Aref Ruqaa","Amiri",serif;font-weight:700;font-size:1.45rem;line-height:1.5;margin:0 0 4px;color:var(--ink)}
+.sub{margin:0 0 18px;color:var(--soft);font-size:1.02rem;line-height:1.7}
+.hint{margin:0 0 14px;color:var(--soft);font-size:.95rem;line-height:1.7}
+input{width:100%;font:inherit;font-size:1.1rem;text-align:center;padding:13px 14px;border-radius:16px;border:2px solid var(--bg2);background:#fff;color:#5a1232;outline:none}
+input:focus-visible{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 30%,transparent)}
+button{font:inherit}
+.cta{width:100%;font-weight:700;font-size:1.1rem;padding:13px;border:0;border-radius:16px;background:var(--accent);color:var(--onaccent);cursor:pointer;margin-top:14px;display:none}
+.cta.on{display:block;animation:pop .5s both}
+.cta:active{transform:scale(.98)}
+.msg{min-height:1.4em;margin:8px 0 0;font-size:.95rem;color:var(--soft)}
+.note-send{margin:12px 0 0;font-size:.86rem;line-height:1.75;color:var(--soft);opacity:.92}
+.msg.err{color:#c4224f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .msg.err{color:#ffd0df}}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+.screen{display:none}
+.screen.on{display:block;animation:pop .6s cubic-bezier(.2,.9,.3,1.2) both}
+.dots{display:flex;gap:7px;justify-content:center;margin:0 0 14px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--bg2);display:block;transition:background .3s,transform .3s}
+.dots i.on{background:var(--accent);transform:scale(1.25)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.cell{aspect-ratio:1;border:0;border-radius:18px;background:var(--tile);color:var(--heart);font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.cell.beat{animation:beat 1.05s ease-in-out infinite;color:var(--accent)}
+@keyframes beat{0%,100%{transform:scale(1)}18%{transform:scale(1.18)}36%{transform:scale(1)}54%{transform:scale(1.12)}72%{transform:scale(1)}}
+.opts{display:grid;gap:10px;margin-top:6px}
+.opt{width:100%;border:2px solid var(--bg2);background:#fff;color:#5a1232;border-radius:16px;padding:13px 12px;font-size:1.02rem;font-weight:500;cursor:pointer}
+.opt:active{transform:scale(.98)}
+.opt.right{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+.opt.dim{opacity:.45}
+.pairs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.pc{aspect-ratio:1/1.3;border:0;border-radius:14px;background:var(--tile);font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;color:var(--soft)}
+.pc.open{background:#fff;color:#5a1232;box-shadow:0 6px 18px var(--shadow)}
+.pc.done{background:var(--accent);color:var(--onaccent);cursor:default}
+.chase{position:relative;height:235px;border-radius:20px;background:var(--tile);overflow:hidden;margin-top:6px}
+.fly{position:absolute;width:56px;height:56px;border:0;border-radius:50%;background:var(--accent);color:var(--onaccent);font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 6px 16px var(--shadow);transition:left .2s ease,top .2s ease}
+.fly:active{transform:scale(.92)}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.tile{min-width:46px;height:50px;border-radius:14px;border:0;background:var(--tile);color:var(--ink);font-family:"Aref Ruqaa","Amiri",serif;font-size:1.4rem;cursor:pointer;padding:0 12px}
+.tile.done{background:var(--accent);color:var(--onaccent);cursor:default}
+.line{font-family:"Aref Ruqaa","Amiri",serif;font-size:1.3rem;line-height:1.7;margin:14px 0 0;color:var(--ink);display:none}
+.line.on{display:block;animation:pop .7s cubic-bezier(.2,.9,.3,1.2) both}
+.text{font-family:"Aref Ruqaa","Amiri",serif;font-size:1.65rem;line-height:1.75;margin:0 0 4px;white-space:pre-line;color:var(--ink)}
+.before{margin:0 0 10px;color:var(--soft);font-size:.98rem}
+.counter{display:flex;gap:8px;justify-content:center;direction:ltr;margin:0 0 18px}
+.counter div{background:var(--tile);border-radius:14px;padding:9px 6px;min-width:62px;flex:1}
+.counter b{display:block;font-size:1.35rem;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.counter small{display:block;font-size:.7rem;color:var(--soft);margin-top:2px}
+.mute{position:fixed;left:14px;bottom:16px;z-index:6;width:46px;height:46px;border-radius:50%;border:0;background:var(--card);color:var(--accent);box-shadow:0 8px 22px var(--shadow);display:none;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.mute.on{display:flex}
+.mute svg{width:22px;height:22px}
+textarea{width:100%;min-height:175px;font:inherit;font-size:1rem;line-height:1.7;padding:12px;border-radius:16px;border:2px solid var(--bg2);background:#fff;color:#5a1232;outline:none;resize:vertical}
+textarea:focus-visible{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 30%,transparent)}
+.row{display:flex;gap:8px;margin-top:10px}
+.btn2{flex:1;font-weight:700;font-size:.98rem;padding:12px 8px;border:0;border-radius:14px;background:var(--accent);color:var(--onaccent);cursor:pointer}
+.btn2.ghost{background:var(--tile);color:var(--ink)}
+.btn2:active{transform:scale(.98)}
+.btn2[disabled]{opacity:.6}
+@media (prefers-reduced-motion:reduce){
+  .h{animation:none;opacity:.5;bottom:auto;top:var(--t)}
+  .shake,.screen.on,.line.on,.cta.on{animation:none}
+  .cell.beat{animation:none;color:var(--accent)}
+  .card{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="hearts" id="hearts" aria-hidden="true"></div>
+<main>
+  <section class="card" id="lock">
+    <svg class="lock" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M32 56C14 43 7 33 7 23.5 7 16.5 12.4 11 19 11c5 0 9.2 2.7 13 8 3.8-5.3 8-8 13-8 6.6 0 12 5.5 12 12.5C57 33 50 43 32 56z" fill="#e63d78"/>
+      <rect x="23" y="27" width="18" height="14" rx="3" fill="#fff"/>
+      <path d="M26.5 27v-4a5.5 5.5 0 0 1 11 0v4" fill="none" stroke="#fff" stroke-width="3"/>
+    </svg>
+    <h1>الموقع ده ليكي إنتي بس</h1>
+    <p class="sub">اكتبي كلمة السر، ورا كل باب مفاجأة</p>
+    <input id="pw" type="password" dir="auto" autocomplete="off" aria-label="كلمة السر" placeholder="كلمة السر">
+    <button id="go" class="cta on" type="button">افتحي</button>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card" id="wrap" style="display:none">
+    <div class="dots" id="dots"></div>
+
+    <section class="screen" id="lv1">
+      <h2>دوّري على القلب اللي بينبض</h2>
+      <p class="hint">فيه قلب واحد بس بيرفّ بينهم. دوسي عليه.</p>
+      <div class="grid" id="g1"></div>
+      <p class="msg" id="m1" role="status" aria-live="polite"></p>
+      <p class="line" id="l1"></p>
+      <button class="cta" id="b1" type="button">كمّلي</button>
+    </section>
+
+    <section class="screen" id="lv2">
+      <h2>إيه أكتر حاجة بحبها فيكي؟</h2>
+      <p class="hint">اختاري صح، ومفيش زعل لو غلطتي.</p>
+      <div class="opts" id="o2"></div>
+      <p class="msg" id="m2" role="status" aria-live="polite"></p>
+      <p class="line" id="l2"></p>
+      <button class="cta" id="b2" type="button">كمّلي</button>
+    </section>
+
+    <section class="screen" id="lv3">
+      <h2>لمّي القلوب اللي شبه بعض</h2>
+      <p class="hint">افتحي ورقتين، لو شبه بعض بيفضلوا مفتوحين.</p>
+      <div class="pairs" id="p3"></div>
+      <p class="msg" id="m3" role="status" aria-live="polite"></p>
+      <p class="line" id="l3"></p>
+      <button class="cta" id="b3" type="button">كمّلي</button>
+    </section>
+
+    <section class="screen" id="lv4">
+      <h2>القلب بيهرب</h2>
+      <p class="hint">دوسي عليه ٥ مرات قبل ما يهرب منك.</p>
+      <div class="chase" id="c4"></div>
+      <p class="msg" id="m4" role="status" aria-live="polite"></p>
+      <p class="line" id="l4"></p>
+      <button class="cta" id="b4" type="button">كمّلي</button>
+    </section>
+
+    <section class="screen" id="lv5">
+      <h2>رتّبي حروف اسمك</h2>
+      <p class="hint">من أول حرف لآخر حرف.</p>
+      <div class="tiles" id="s5"></div>
+      <p class="msg" id="m5" role="status" aria-live="polite"></p>
+      <p class="line" id="l5"></p>
+      <button class="cta" id="b5" type="button">افتحي المفاجأة</button>
+    </section>
+
+    <section class="screen" id="fin">
+      <h2>بقالنا مع بعض</h2>
+      <p class="before">وكل ثانية منهم بتفرق معايا</p>
+      <div class="counter" aria-live="off">
+        <div><b id="cd">0</b><small>يوم</small></div>
+        <div><b id="ch">0</b><small>ساعة</small></div>
+        <div><b id="cm">0</b><small>دقيقة</small></div>
+        <div><b id="cs">0</b><small>ثانية</small></div>
+      </div>
+      <p class="text" id="ftext"></p>
+      <button class="cta on" id="bnotes" type="button">افتحي الدفتر</button>
+    </section>
+
+    <section class="screen" id="notes">
+      <h2>دفترنا</h2>
+      <p class="hint">اكتبي اللي جواكي وكل موقف بينا. الكلام بيتحفظ لوحده على جهازك.</p>
+      <textarea id="note" placeholder="اكتبي هنا..."></textarea>
+      <div class="row">
+        <button class="btn2" id="copynote" type="button">انسخي الكلام</button>
+        <button class="btn2 ghost" id="sendnote" type="button">ابعتيها</button>
+      </div>
+      <p class="msg" id="notemsg" role="status" aria-live="polite"></p>
+      <p class="note-send" id="notesend"></p>
+    </section>
+  </section>
+</main>
+
+<button class="mute" id="mute" type="button" aria-label="الموسيقى">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 18V6l10-2v12"/>
+    <circle cx="6.5" cy="18" r="2.6"/>
+    <circle cx="16.5" cy="16" r="2.6"/>
+    <line id="slash" x1="3" y1="3" x2="21" y2="21" opacity="0"/>
+  </svg>
+</button>
+
+<script>
+var CONFIG = {
+  password: "love",
+  name: "ياسمين",
+  startDate: "2026-12-08T00:00:00",
+  levelLines: [
+    "قلبي بيدق أسرع كل مرة بشوفك فيها، كأنها أول مرة.",
+    "أنا مش محتاج مناسبة عشان أفتكرك، انتي في بالي على طول.",
+    "ولو رجع بيا الزمن ألف مرة، هختارك في كل مرة.",
+    "لما بتضحكي بحس إن الدنيا بقت أبسط، وكل حاجة ليها طعم تاني.",
+    "وأنا مش عايز من الدنيا حاجة غير إني أفضل جنبك."
+  ],
+  question: "إيه أكتر حاجة بحبها فيكي؟",
+  rightAnswer: "ضحكتك",
+  wrongAnswers: ["لما تزعلي مني", "لما تتأخري عليّ"],
+  symbols: ["🌹", "❤️", "🌙", "✨"],
+  chases: 5,
+  music: true,
+  finalMessage: "انتي أحلى حاجة حصلتلي في حياتي،\nوأحلى حاجة بتحصل لي كل يوم.\nبحبك وبعشقك، وبتمنى أفضل جنبك للآخر ❤️",
+  notesTitle: "دفترنا",
+  notesHint: "اكتبي اللي جواكي وكل موقف بينا. الكلام بيتحفظ لوحده على جهازك.",
+  notesPlaceholder: "اكتبي هنا...",
+  notesSend: "لما تدوسي «ابعتيها» الكلام بيوصلني أنا على طول. ولو مكتبتيش، بيفضل محفوظ على موبايلك ومحدش بيشوفه غيرك.",
+  formEndpoint: "https://api.web3forms.com/submit",
+  accessKey: "48f6bb32-76b2-402b-b245-5a6c06420a9a",
+  mailSubject: "كلام جديد من صفحة ياسمين"
+};
+
+var heartsEl = document.getElementById('hearts');
+var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var LEVELS = CONFIG.name ? 5 : 4;
+
+function addHeart(burst){
+  var s = document.createElement('span');
+  s.className = 'h';
+  s.textContent = '\u2665';
+  s.style.left = (Math.random() * 96) + '%';
+  s.style.fontSize = (14 + Math.random() * 30) + 'px';
+  s.style.setProperty('--d', (burst ? 5 + Math.random() * 4 : 9 + Math.random() * 9) + 's');
+  s.style.setProperty('--delay', (burst ? Math.random() * 1.2 : -Math.random() * 14) + 's');
+  s.style.setProperty('--t', (Math.random() * 90) + '%');
+  heartsEl.appendChild(s);
+  if (burst) setTimeout(function(){ if (s.parentNode) s.parentNode.removeChild(s); }, 10000);
+}
+
+for (var i = 0; i < 22; i++) addHeart(false);
+
+var actx = null, master = null, musicTimer = null, nextTime = 0, step = 0, musicOn = CONFIG.music;
+
+var chords = [
+  [146.83, 174.61, 220.00, 261.63],
+  [116.54, 146.83, 174.61, 233.08],
+  [87.31, 130.81, 174.61, 220.00],
+  [130.81, 164.81, 196.00, 261.63]
+];
+var pattern = [0, 2, 1, 3, 2, 1, 3, 2];
+var beat = 0.4545;
+
+function makeReverb(ctx){
+  var len = Math.floor(ctx.sampleRate * 2.2);
+  var buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (var c = 0; c < 2; c++) {
+    var data = buf.getChannelData(c);
+    for (var i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+    }
+  }
+  var conv = ctx.createConvolver();
+  conv.buffer = buf;
+  return conv;
+}
+
+function initAudio(){
+  if (actx) { if (actx.state === 'suspended') actx.resume(); return; }
+  var Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  actx = new Ctx();
+  master = actx.createGain();
+  master.gain.value = musicOn ? 0.55 : 0;
+  var comp = actx.createDynamicsCompressor();
+  comp.threshold.value = -18;
+  comp.knee.value = 18;
+  comp.ratio.value = 3;
+  comp.attack.value = 0.01;
+  comp.release.value = 0.25;
+  var lp = actx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 2800;
+  var verb = makeReverb(actx);
+  var wet = actx.createGain();
+  wet.gain.value = 0.28;
+  master.connect(comp);
+  comp.connect(lp);
+  lp.connect(actx.destination);
+  lp.connect(verb);
+  verb.connect(wet);
+  wet.connect(actx.destination);
+  master._verb = verb;
+  nextTime = actx.currentTime + 0.1;
+  step = 0;
+  musicTimer = setInterval(scheduleMusic, 60);
+  document.getElementById('mute').classList.add('on');
+  paintMute();
+}
+
+function scheduleMusic(){
+  if (!actx || !musicOn) { if (actx) nextTime = actx.currentTime + 0.1; return; }
+  while (nextTime < actx.currentTime + 0.4) {
+    var bar = Math.floor(step / 8) % chords.length;
+    var idx = step % 8;
+    pluck(chords[bar][pattern[idx]] * 2, nextTime);
+    if (idx === 0) pad(chords[bar], nextTime);
+    step++;
+    nextTime += beat;
+  }
+}
+
+function pluck(freq, t){
+  var o = actx.createOscillator();
+  var o2 = actx.createOscillator();
+  var g = actx.createGain();
+  o.type = 'sine';
+  o2.type = 'triangle';
+  o.frequency.value = freq;
+  o2.frequency.value = freq * 2.005;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.45, t + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+  var g2 = actx.createGain();
+  g2.gain.value = 0.22;
+  o2.connect(g2);
+  g2.connect(g);
+  o.connect(g);
+  g.connect(master);
+  o.start(t);
+  o2.start(t);
+  o.stop(t + 1.45);
+  o2.stop(t + 1.45);
+}
+
+function pad(freqs, t){
+  for (var i = 0; i < freqs.length; i++) {
+    var o = actx.createOscillator();
+    var g = actx.createGain();
+    o.type = 'sine';
+    o.frequency.value = freqs[i];
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.11, t + 1.1);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 3.6);
+    o.connect(g);
+    g.connect(master);
+    o.start(t);
+    o.stop(t + 3.7);
+  }
+}
+
+function paintMute(){
+  document.getElementById('slash').setAttribute('opacity', musicOn ? '0' : '1');
+}
+
+function toggleMute(){
+  musicOn = !musicOn;
+  if (master) master.gain.setTargetAtTime(musicOn ? 0.55 : 0, actx.currentTime, 0.08);
+  paintMute();
+}
+
+document.getElementById('mute').addEventListener('click', function(){
+  initAudio();
+  toggleMute();
+});
+
+function norm(s){
+  return String(s).trim().toLowerCase().replace(/[\u0660-\u0669]/g, function(d){ return d.charCodeAt(0) - 0x660; });
+}
+
+function paintDots(n){
+  var box = document.getElementById('dots');
+  box.innerHTML = '';
+  for (var i = 0; i < LEVELS; i++) {
+    var d = document.createElement('i');
+    if (i < n) d.className = 'on';
+    box.appendChild(d);
+  }
+}
+
+function show(id){
+  var all = document.querySelectorAll('.screen');
+  for (var i = 0; i < all.length; i++) all[i].classList.remove('on');
+  document.getElementById(id).classList.add('on');
+}
+
+function unlockPage(){
+  var lock = document.getElementById('lock');
+  lock.classList.add('out');
+  setTimeout(function(){
+    lock.style.display = 'none';
+    document.getElementById('wrap').style.display = 'block';
+    startLevel(1);
+  }, reduce ? 0 : 450);
+}
+
+function startLevel(n){
+  if (n > LEVELS) { showFinal(); return; }
+  paintDots(n);
+  show('lv' + n);
+  if (n === 1) buildGrid();
+  if (n === 2) buildOpts();
+  if (n === 3) buildPairs();
+  if (n === 4) buildChase();
+  if (n === 5) buildSpell();
+}
+
+function buildGrid(){
+  var g = document.getElementById('g1');
+  g.innerHTML = '';
+  var beatIndex = Math.floor(Math.random() * 9);
+  for (var i = 0; i < 9; i++) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cell' + (i === beatIndex ? ' beat' : '');
+    b.textContent = '\u2665';
+    b.setAttribute('aria-label', 'قلب');
+    b.addEventListener('click', function(ev){
+      var el = ev.currentTarget;
+      if (el.classList.contains('beat')) {
+        el.classList.remove('beat');
+        reveal(1);
+      } else {
+        var m = document.getElementById('m1');
+        m.textContent = 'لأ، ده قلب ساكت. جرّبي اللي بيرفّ.';
+        m.className = 'msg err';
+        el.classList.remove('shake');
+        void el.offsetWidth;
+        el.classList.add('shake');
+      }
+    });
+    g.appendChild(b);
+  }
+}
+
+function buildOpts(){
+  var box = document.getElementById('o2');
+  box.innerHTML = '';
+  document.querySelector('#lv2 h2').textContent = CONFIG.question;
+  var order = [{t: CONFIG.rightAnswer, ok: true}];
+  CONFIG.wrongAnswers.forEach(function(w){ order.push({t: w, ok: false}); });
+  for (var i = order.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = order[i]; order[i] = order[j]; order[j] = t;
+  }
+  order.forEach(function(a){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'opt';
+    b.textContent = a.t;
+    b.addEventListener('click', function(){
+      if (a.ok) {
+        b.classList.add('right');
+        var others = box.querySelectorAll('.opt');
+        for (var k = 0; k < others.length; k++) if (others[k] !== b) others[k].classList.add('dim');
+        reveal(2);
+      } else {
+        var m = document.getElementById('m2');
+        m.textContent = 'مش دي 😅 جرّبي تاني.';
+        m.className = 'msg err';
+        b.classList.remove('shake');
+        void b.offsetWidth;
+        b.classList.add('shake');
+      }
+    });
+    box.appendChild(b);
+  });
+}
+
+function buildPairs(){
+  var box = document.getElementById('p3');
+  box.innerHTML = '';
+  var deck = [];
+  CONFIG.symbols.forEach(function(e){ deck.push(e); deck.push(e); });
+  for (var i = deck.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = deck[i]; deck[i] = deck[j]; deck[j] = t;
+  }
+  var open = [];
+  var matched = 0;
+  var busy = false;
+  deck.forEach(function(sym){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pc';
+    b.textContent = '؟';
+    b.setAttribute('aria-label', 'ورقة');
+    b.addEventListener('click', function(){
+      if (busy || b.classList.contains('open') || b.classList.contains('done')) return;
+      b.classList.add('open');
+      b.textContent = sym;
+      open.push({el: b, sym: sym});
+      if (open.length === 2) {
+        busy = true;
+        var a = open[0], c = open[1];
+        if (a.sym === c.sym) {
+          setTimeout(function(){
+            a.el.classList.add('done'); c.el.classList.add('done');
+            open = []; busy = false;
+            matched++;
+            if (matched === CONFIG.symbols.length) reveal(3);
+          }, 320);
+        } else {
+          setTimeout(function(){
+            a.el.classList.remove('open'); a.el.textContent = '؟';
+            c.el.classList.remove('open'); c.el.textContent = '؟';
+            open = []; busy = false;
+          }, 700);
+        }
+      }
+    });
+    box.appendChild(b);
+  });
+}
+
+function buildChase(){
+  var box = document.getElementById('c4');
+  box.innerHTML = '';
+  var need = CONFIG.chases;
+  var hit = 0;
+  var m = document.getElementById('m4');
+  m.textContent = '0 من ' + need;
+  m.className = 'msg';
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'fly';
+  btn.textContent = '\u2665';
+  btn.setAttribute('aria-label', 'القلب');
+  function place(){
+    btn.style.left = (6 + Math.random() * 66) + '%';
+    btn.style.top = (8 + Math.random() * 62) + '%';
+  }
+  btn.addEventListener('click', function(){
+    hit++;
+    if (hit >= need) {
+      m.textContent = 'مسكتيه ❤️';
+      btn.parentNode.removeChild(btn);
+      reveal(4);
+      return;
+    }
+    m.textContent = hit + ' من ' + need;
+    place();
+  });
+  box.appendChild(btn);
+  place();
+}
+
+function buildSpell(){
+  var box = document.getElementById('s5');
+  box.innerHTML = '';
+  var letters = CONFIG.name.split('');
+  var m = document.getElementById('m5');
+  m.textContent = '0 من ' + letters.length;
+  m.className = 'msg';
+  var items = letters.map(function(ch, i){ return {ch: ch, i: i}; });
+  for (var k = items.length - 1; k > 0; k--) {
+    var j = Math.floor(Math.random() * (k + 1));
+    var t = items[k]; items[k] = items[j]; items[j] = t;
+  }
+  var pos = 0;
+  items.forEach(function(item){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tile';
+    b.textContent = item.ch;
+    b.setAttribute('aria-label', 'حرف');
+    b.addEventListener('click', function(){
+      if (b.classList.contains('done')) return;
+      if (item.ch === letters[pos]) {
+        b.classList.add('done');
+        pos++;
+        m.textContent = pos + ' من ' + letters.length;
+        if (pos === letters.length) reveal(5);
+      } else {
+        m.textContent = 'الترتيب مش كده، جرّبي تاني.';
+        m.className = 'msg err';
+        b.classList.remove('shake');
+        void b.offsetWidth;
+        b.classList.add('shake');
+      }
+    });
+    box.appendChild(b);
+  });
+}
+
+function reveal(n){
+  var line = document.getElementById('l' + n);
+  var btn = document.getElementById('b' + n);
+  var m = document.getElementById('m' + n);
+  if (m) { m.className = 'msg'; }
+  line.textContent = CONFIG.levelLines[n - 1];
+  line.classList.add('on');
+  btn.classList.add('on');
+  for (var i = 0; i < 12; i++) addHeart(true);
+}
+
+for (var n = 1; n <= 5; n++) {
+  (function(idx){
+    var btn = document.getElementById('b' + idx);
+    if (btn) btn.addEventListener('click', function(){ startLevel(idx + 1); });
+  })(n);
+}
+
+function showFinal(){
+  show('fin');
+  document.querySelector('#fin h2').textContent = CONFIG.name ? ('بقالنا مع بعض يا ' + CONFIG.name) : 'بقالنا مع بعض';
+  document.getElementById('ftext').textContent = CONFIG.finalMessage;
+  paintDots(LEVELS);
+  for (var i = 0; i < 26; i++) addHeart(true);
+  tick();
+  setInterval(tick, 1000);
+}
+
+function two(n){ return (n < 10 ? '0' : '') + n; }
+
+function tick(){
+  var d = Date.now() - new Date(CONFIG.startDate).getTime();
+  if (!(d > 0)) d = 0;
+  document.getElementById('cd').textContent = Math.floor(d / 86400000);
+  document.getElementById('ch').textContent = two(Math.floor((d % 86400000) / 3600000));
+  document.getElementById('cm').textContent = two(Math.floor((d % 3600000) / 60000));
+  document.getElementById('cs').textContent = two(Math.floor((d % 60000) / 1000));
+}
+
+function noteEl(){ return document.getElementById('note'); }
+
+function openNotes(){
+  show('notes');
+  paintDots(LEVELS);
+  try {
+    var saved = localStorage.getItem('lovepage-notes');
+    if (saved) noteEl().value = saved;
+  } catch (e) {}
+}
+
+function saveNotes(){
+  try { localStorage.setItem('lovepage-notes', noteEl().value); } catch (e) {}
+}
+
+function noteMsg(text, bad){
+  var m = document.getElementById('notemsg');
+  m.textContent = text;
+  m.className = bad ? 'msg err' : 'msg';
+}
+
+function fallbackCopy(){
+  var el = noteEl();
+  el.focus();
+  el.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  el.setSelectionRange(el.value.length, el.value.length);
+  el.blur();
+}
+
+function copyNote(){
+  var t = noteEl().value.trim();
+  if (!t) { noteMsg('لسه مفيش كلام.', true); return; }
+  var done = function(){ noteMsg('اتنسخ. ابعتهوله على واتساب.', false); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(done, function(){ fallbackCopy(); done(); });
+  } else {
+    fallbackCopy();
+    done();
+  }
+}
+
+function sendNote(){
+  var t = noteEl().value.trim();
+  if (!t) { noteMsg('لسه مفيش كلام.', true); return; }
+  var btn = document.getElementById('sendnote');
+  var done = false;
+  btn.disabled = true;
+  noteMsg('بيبعت...', false);
+  var slow = setTimeout(function(){ if (!done) noteMsg('بياخد وقت، استني شوية...', false); }, 20000);
+  var give = setTimeout(function(){
+    if (done) return;
+    done = true;
+    btn.disabled = false;
+    fallbackCopy();
+    noteMsg('بياخد وقت. الكلام اتنسخ، ابعتهوله.', true);
+  }, 45000);
+  fetch(CONFIG.formEndpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({
+      access_key: CONFIG.accessKey,
+      subject: CONFIG.mailSubject,
+      message: t,
+      botcheck: false
+    })
+  }).then(function(r){ return r.json(); }).then(function(res){
+    if (done) return;
+    done = true;
+    clearTimeout(slow);
+    clearTimeout(give);
+    btn.disabled = false;
+    if (String(res.success) === 'true') {
+      noteMsg('وصل.', false);
+    } else {
+      fallbackCopy();
+      noteMsg('مقدرتش أبعت. الكلام اتنسخ، ابعتهوله.', true);
+    }
+  }).catch(function(){
+    if (done) return;
+    done = true;
+    clearTimeout(slow);
+    clearTimeout(give);
+    btn.disabled = false;
+    fallbackCopy();
+    noteMsg('مقدرتش أبعت. الكلام اتنسخ، ابعتهوله.', true);
+  });
+}
+
+document.getElementById('bnotes').addEventListener('click', openNotes);
+document.getElementById('note').addEventListener('input', saveNotes);
+document.getElementById('copynote').addEventListener('click', copyNote);
+document.getElementById('sendnote').addEventListener('click', sendNote);
+
+function check(){
+  var pw = document.getElementById('pw');
+  var msg = document.getElementById('msg');
+  if (norm(pw.value) === norm(CONFIG.password)) {
+    initAudio();
+    unlockPage();
+    return;
+  }
+  msg.textContent = 'كلمة السر غلط، جرّبي تاني';
+  msg.className = 'msg err';
+  var lock = document.getElementById('lock');
+  lock.classList.remove('shake');
+  void lock.offsetWidth;
+  lock.classList.add('shake');
+  pw.select();
+}
+
+document.querySelector('#notes h2').textContent = CONFIG.notesTitle;
+document.querySelector('#notes .hint').textContent = CONFIG.notesHint;
+document.querySelector('#notesend').textContent = CONFIG.notesSend;
+document.getElementById('note').placeholder = CONFIG.notesPlaceholder;
+document.getElementById('go').addEventListener('click', check);
+document.getElementById('pw').addEventListener('keydown', function(e){
+  if (e.key === 'Enter') { e.preventDefault(); check(); }
+});
+</script>
+</body>
+</html>
