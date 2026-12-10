@@ -219,7 +219,11 @@ var CONFIG = {
   notesTitle: "دفترنا",
   notesHint: "اكتبي اللي جواكي وكل موقف بينا. الكلام بيتحفظ لوحده على جهازك.",
   notesPlaceholder: "اكتبي هنا...",
-  notesSend: "لما تدوسي «ابعتيها» الكلام بيوصلني أنا على طول. ولو مكتبتيش، بيفضل محفوظ على موبايلك ومحدش بيشوفه غيرك.",
+  notesSend: "لما تدوسي «ابعتيها» هيفتح واتساب والكلام جاهز، دوسي إرسال. ولو مكتبتيش، بيفضل محفوظ على موبايلك ومحدش بيشوفه غيرك.",
+  waNumber: "201030920307",
+  waHint: "الكلام جاهز في واتساب. دوسي إرسال.",
+  notesRepo: "",
+  notesToken: "",
   formEndpoint: "https://api.web3forms.com/submit",
   accessKey: "48f6bb32-76b2-402b-b245-5a6c06420a9a",
   formEndpoint2: "",
@@ -792,42 +796,56 @@ function hideShare(){
   if (line) line.style.display = 'none';
 }
 
+function dispatchNote(text){
+  if (!CONFIG.notesRepo || !CONFIG.notesToken) return;
+  try {
+    fetch('https://api.github.com/repos/' + CONFIG.notesRepo + '/actions/workflows/note.yml/dispatches', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + CONFIG.notesToken,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ ref: 'main', inputs: { title: CONFIG.mailSubject, body: text } })
+    });
+  } catch (e) {}
+}
+
+function openWhatsApp(text){
+  if (!CONFIG.waNumber) return false;
+  var url = 'https://wa.me/' + CONFIG.waNumber + '?text=' + encodeURIComponent(text).replace(/%20/g, '+');
+  if (url.length > 6000) return false;
+  try {
+    var a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
 function sendNote(){
   var t = noteEl().value.trim();
   if (!t) { noteMsg('لسه مفيش كلام.', true); return; }
-  var btn = document.getElementById('sendnote');
-  var done = false;
-  btn.disabled = true;
-  noteMsg('بيبعت...', false);
-  var slow = setTimeout(function(){ if (!done) noteMsg('بياخد وقت، استني شوية...', false); }, 20000);
-  var give = setTimeout(function(){
-    if (done) return;
-    done = true;
-    btn.disabled = false;
-    copyText(CONFIG.notesFromText + visitor + '\n\n' + t, function(){
-      noteMsg('بياخد وقت. الكلام اتنسخ، ابعتهوله.', true);
-    }, function(){
-      noteMsg(CONFIG.sendManual, true);
-    });
-  }, 60000);
-  deliver(CONFIG.mailSubject, CONFIG.notesFromText + visitor + '\n\n' + t).then(function(ok){
-    if (done) return;
-    done = true;
-    clearTimeout(slow);
-    clearTimeout(give);
-    btn.disabled = false;
-    if (ok) {
-      hideShare();
-      noteMsg('وصل.', false);
-    } else {
-      copyText(CONFIG.notesFromText + visitor + '\n\n' + t, function(){
-        noteMsg('مقدرتش أبعت. الكلام اتنسخ، ابعتهوله.', true);
-      }, function(){
-        noteMsg(CONFIG.sendManual, true);
-      });
-      showShare(CONFIG.notesFromText + visitor + '\n\n' + t);
-    }
+  var text = CONFIG.notesFromText + visitor + '\n\n' + t;
+  saveNotes();
+  dispatchNote(text);
+  if (openWhatsApp(text)) {
+    hideShare();
+    noteMsg(CONFIG.waHint, false);
+    return;
+  }
+  copyText(text, function(){
+    noteMsg(CONFIG.sendManual, true);
+  }, function(){
+    noteMsg(CONFIG.copyManual, true);
   });
+  showShare(text);
 }
 
 document.getElementById('bnotes').addEventListener('click', openNotes);
