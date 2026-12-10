@@ -219,15 +219,15 @@ var CONFIG = {
   notesTitle: "دفترنا",
   notesHint: "اكتبي اللي جواكي وكل موقف بينا. الكلام بيتحفظ لوحده على جهازك.",
   notesPlaceholder: "اكتبي هنا...",
-  notesSend: "لما تدوسي «ابعتيها» هيفتح واتساب والكلام جاهز، دوسي إرسال. ولو مكتبتيش، بيفضل محفوظ على موبايلك ومحدش بيشوفه غيرك.",
-  waNumber: "201030920307",
-  waHint: "الكلام جاهز في واتساب. دوسي إرسال.",
-  notesRepo: "",
-  notesToken: "",
+  notesSend: "لما تدوسي «ابعتيها» الكلام يوصلني على طول. ولو مكتبتيش، بيفضل محفوظ على موبايلك ومحدش بيشوفه غيرك.",
+  noteUrl: "https://notes-relay.vercel.app/api/note",
+  noteSending: "ثانية واحدة، بتبعتها.",
+  noteSent: "وصلني كلامك ❤️",
   formEndpoint: "https://api.web3forms.com/submit",
   accessKey: "48f6bb32-76b2-402b-b245-5a6c06420a9a",
   formEndpoint2: "",
   shareLine: "ابعتيها من هنا",
+  copyOk: "اتنسخ.",
   copyManual: "الكلام متعلم عليه. دوسي عليه مطولاً واختاري نسخ.",
   sendManual: "مقدرتش أبعت. الكلام متعلم عليه، دوسي عليه مطولاً واختاري نسخ.",
   mailSubject: "كلام جديد من صفحة ياسمين",
@@ -769,7 +769,7 @@ function copyNote(){
   var t = noteEl().value.trim();
   if (!t) { noteMsg('لسه مفيش كلام.', true); return; }
   copyText(CONFIG.notesFromText + visitor + '\n\n' + t, function(){
-    noteMsg('اتنسخ. ابعتهوله على واتساب.', false);
+    noteMsg(CONFIG.copyOk, false);
   }, function(){
     noteMsg(CONFIG.copyManual, true);
   });
@@ -779,7 +779,7 @@ function shareText(text){
   if (navigator.share) {
     try { navigator.share({ text: text }); } catch (e) {}
   } else {
-    copyText(text, function(){ noteMsg('اتنسخ. ابعتهوله على واتساب.', false); }, function(){ noteMsg(CONFIG.copyManual, true); });
+    copyText(text, function(){ noteMsg(CONFIG.copyOk, false); }, function(){ noteMsg(CONFIG.copyManual, true); });
   }
 }
 
@@ -796,56 +796,40 @@ function hideShare(){
   if (line) line.style.display = 'none';
 }
 
-function dispatchNote(text){
-  if (!CONFIG.notesRepo || !CONFIG.notesToken) return;
-  try {
-    fetch('https://api.github.com/repos/' + CONFIG.notesRepo + '/actions/workflows/note.yml/dispatches', {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Bearer ' + CONFIG.notesToken,
-        'Accept': 'application/vnd.github+json',
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ ref: 'main', inputs: { title: CONFIG.mailSubject, body: text } })
-    });
-  } catch (e) {}
-}
-
-function openWhatsApp(text){
-  if (!CONFIG.waNumber) return false;
-  var url = 'https://wa.me/' + CONFIG.waNumber + '?text=' + encodeURIComponent(text).replace(/%20/g, '+');
-  if (url.length > 6000) return false;
-  try {
-    var a = document.createElement('a');
-    a.href = url;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    return true;
-  } catch (e) {
-    return false;
-  }
-}
-
 function sendNote(){
   var t = noteEl().value.trim();
   if (!t) { noteMsg('لسه مفيش كلام.', true); return; }
   var text = CONFIG.notesFromText + visitor + '\n\n' + t;
   saveNotes();
-  dispatchNote(text);
-  if (openWhatsApp(text)) {
-    hideShare();
-    noteMsg(CONFIG.waHint, false);
+  if (!CONFIG.noteUrl) {
+    copyText(text, function(){
+      noteMsg(CONFIG.sendManual, true);
+    }, function(){
+      noteMsg(CONFIG.copyManual, true);
+    });
+    showShare(text);
     return;
   }
-  copyText(text, function(){
-    noteMsg(CONFIG.sendManual, true);
-  }, function(){
-    noteMsg(CONFIG.copyManual, true);
+  noteMsg(CONFIG.noteSending, false);
+  fetch(CONFIG.noteUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: visitor, text: text })
+  }).then(function(r){
+    if (!r.ok) throw new Error('send');
+    return r.json();
+  }).then(function(d){
+    if (!d || !d.ok) throw new Error('send');
+    hideShare();
+    noteMsg(CONFIG.noteSent, false);
+  }).catch(function(){
+    copyText(text, function(){
+      noteMsg(CONFIG.sendManual, true);
+    }, function(){
+      noteMsg(CONFIG.copyManual, true);
+    });
+    showShare(text);
   });
-  showShare(text);
 }
 
 document.getElementById('bnotes').addEventListener('click', openNotes);
