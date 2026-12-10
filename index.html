@@ -223,17 +223,11 @@ var CONFIG = {
   noteUrl: "https://notes-relay.vercel.app/api/note",
   noteSending: "ثانية واحدة، بتبعتها.",
   noteSent: "وصلني كلامك ❤️",
-  formEndpoint: "https://api.web3forms.com/submit",
-  accessKey: "48f6bb32-76b2-402b-b245-5a6c06420a9a",
-  formEndpoint2: "",
   shareLine: "ابعتيها من هنا",
   copyOk: "اتنسخ.",
   copyManual: "الكلام متعلم عليه. دوسي عليه مطولاً واختاري نسخ.",
   sendManual: "مقدرتش أبعت. الكلام متعلم عليه، دوسي عليه مطولاً واختاري نسخ.",
   mailSubject: "كلام جديد من صفحة ياسمين",
-  openSubject: "زيارة",
-  openText: "الصفحة اتفتحت الساعة ",
-  openNameText: " — الاسم: ",
   nameLabel: "اسمك",
   nameError: "اكتبي اسمك الأول",
   notesFromText: "من "
@@ -404,69 +398,17 @@ function show(id){
   document.getElementById(id).classList.add('on');
 }
 
-function wait(ms){
-  return new Promise(function(res){ setTimeout(res, ms); });
-}
-
-function parseForm(r){
-  return r.text().then(function(t){
-    var j = null;
-    try { j = JSON.parse(t); } catch (e) {}
-    return !!(r.ok && j && String(j.success) === 'true');
-  });
-}
-
-function postJson(url, payload){
-  return fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-    body: JSON.stringify(payload)
-  }).then(parseForm);
-}
-
-function postForm(url, payload){
-  var parts = [];
-  for (var k in payload) {
-    if (!payload.hasOwnProperty(k)) continue;
-    parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(payload[k]));
-  }
-  return fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json' },
-    body: parts.join('&')
-  }).then(parseForm);
-}
-
-function tryPost(url, payload, left, asForm){
-  var go = asForm ? postForm : postJson;
-  return go(url, payload).then(function(ok){
-    if (ok) return true;
-    if (left <= 1) return false;
-    return wait(1200).then(function(){ return tryPost(url, payload, left - 1, asForm); });
-  }, function(){
-    if (left <= 1) return false;
-    return wait(1200).then(function(){ return tryPost(url, payload, left - 1, asForm); });
-  });
-}
-
-function deliver(subject, message){
-  var json = { access_key: CONFIG.accessKey, subject: subject, message: message, botcheck: false };
-  var form = { access_key: CONFIG.accessKey, subject: subject, message: message };
-  return tryPost(CONFIG.formEndpoint, json, 3, false).then(function(ok){
-    if (ok) return true;
-    return tryPost(CONFIG.formEndpoint, form, 2, true).then(function(ok2){
-      if (ok2) return true;
-      if (!CONFIG.formEndpoint2) return false;
-      return tryPost(CONFIG.formEndpoint2, { subject: subject, message: message }, 2, true);
-    });
-  });
-}
-
 function notifyOpen(){
   if (openSent) return;
   openSent = true;
-  var d = new Date();
-  deliver(CONFIG.openSubject, CONFIG.openText + two(d.getHours()) + ':' + two(d.getMinutes()) + CONFIG.openNameText + visitor);
+  if (!CONFIG.noteUrl) return;
+  try {
+    fetch(CONFIG.noteUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'visit', name: visitor })
+    }).catch(function(){});
+  } catch (e) {}
 }
 
 function unlockPage(){
