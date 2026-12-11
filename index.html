@@ -80,6 +80,7 @@ button{font:inherit}
 .mute{position:fixed;left:14px;bottom:16px;z-index:6;width:46px;height:46px;border-radius:50%;border:0;background:var(--card);color:var(--accent);box-shadow:0 8px 22px var(--shadow);display:none;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .mute.on{display:flex}
 .mute svg{width:22px;height:22px}
+#ytplayer{position:fixed;left:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1}
 textarea{width:100%;min-height:175px;font:inherit;font-size:1rem;line-height:1.7;padding:12px;border-radius:16px;border:2px solid var(--bg2);background:#fff;color:#5a1232;outline:none;resize:vertical}
 textarea:focus-visible{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 30%,transparent)}
 .row{display:flex;gap:8px;margin-top:10px}
@@ -196,6 +197,7 @@ textarea:focus-visible{border-color:var(--accent);box-shadow:0 0 0 4px color-mix
     <line id="slash" x1="3" y1="3" x2="21" y2="21" opacity="0"/>
   </svg>
 </button>
+<div id="ytplayer" aria-hidden="true"></div>
 
 <script>
 var CONFIG = {
@@ -254,129 +256,83 @@ function addHeart(burst){
 
 for (var i = 0; i < 22; i++) addHeart(false);
 
-var actx = null, master = null, musicTimer = null, nextTime = 0, step = 0, musicOn = CONFIG.music;
-
-var chords = [
-  [146.83, 174.61, 220.00, 261.63],
-  [116.54, 146.83, 174.61, 233.08],
-  [87.31, 130.81, 174.61, 220.00],
-  [130.81, 164.81, 196.00, 261.63]
-];
-var pattern = [0, 2, 1, 3, 2, 1, 3, 2];
-var beat = 0.4545;
-
-function makeReverb(ctx){
-  var len = Math.floor(ctx.sampleRate * 2.2);
-  var buf = ctx.createBuffer(2, len, ctx.sampleRate);
-  for (var c = 0; c < 2; c++) {
-    var data = buf.getChannelData(c);
-    for (var i = 0; i < len; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
-    }
-  }
-  var conv = ctx.createConvolver();
-  conv.buffer = buf;
-  return conv;
-}
-
-function initAudio(){
-  if (actx) { if (actx.state === 'suspended') actx.resume(); return; }
-  var Ctx = window.AudioContext || window.webkitAudioContext;
-  if (!Ctx) return;
-  actx = new Ctx();
-  master = actx.createGain();
-  master.gain.value = musicOn ? 0.55 : 0;
-  var comp = actx.createDynamicsCompressor();
-  comp.threshold.value = -18;
-  comp.knee.value = 18;
-  comp.ratio.value = 3;
-  comp.attack.value = 0.01;
-  comp.release.value = 0.25;
-  var lp = actx.createBiquadFilter();
-  lp.type = 'lowpass';
-  lp.frequency.value = 2800;
-  var verb = makeReverb(actx);
-  var wet = actx.createGain();
-  wet.gain.value = 0.28;
-  master.connect(comp);
-  comp.connect(lp);
-  lp.connect(actx.destination);
-  lp.connect(verb);
-  verb.connect(wet);
-  wet.connect(actx.destination);
-  master._verb = verb;
-  nextTime = actx.currentTime + 0.1;
-  step = 0;
-  musicTimer = setInterval(scheduleMusic, 60);
-  document.getElementById('mute').classList.add('on');
-  paintMute();
-}
-
-function scheduleMusic(){
-  if (!actx || !musicOn) { if (actx) nextTime = actx.currentTime + 0.1; return; }
-  while (nextTime < actx.currentTime + 0.4) {
-    var bar = Math.floor(step / 8) % chords.length;
-    var idx = step % 8;
-    pluck(chords[bar][pattern[idx]] * 2, nextTime);
-    if (idx === 0) pad(chords[bar], nextTime);
-    step++;
-    nextTime += beat;
-  }
-}
-
-function pluck(freq, t){
-  var o = actx.createOscillator();
-  var o2 = actx.createOscillator();
-  var g = actx.createGain();
-  o.type = 'sine';
-  o2.type = 'triangle';
-  o.frequency.value = freq;
-  o2.frequency.value = freq * 2.005;
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.45, t + 0.015);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
-  var g2 = actx.createGain();
-  g2.gain.value = 0.22;
-  o2.connect(g2);
-  g2.connect(g);
-  o.connect(g);
-  g.connect(master);
-  o.start(t);
-  o2.start(t);
-  o.stop(t + 1.45);
-  o2.stop(t + 1.45);
-}
-
-function pad(freqs, t){
-  for (var i = 0; i < freqs.length; i++) {
-    var o = actx.createOscillator();
-    var g = actx.createGain();
-    o.type = 'sine';
-    o.frequency.value = freqs[i];
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.11, t + 1.1);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 3.6);
-    o.connect(g);
-    g.connect(master);
-    o.start(t);
-    o.stop(t + 3.7);
-  }
-}
+var musicOn = CONFIG.music;
+var YT_ID = 'vwb8juMnFCI';
+var ytPlayer = null, ytReady = false, ytWanted = false, ytPlaying = false;
 
 function paintMute(){
   document.getElementById('slash').setAttribute('opacity', musicOn ? '0' : '1');
 }
 
+function ytBuild(){
+  if (ytPlayer || !window.YT || !window.YT.Player) return;
+  ytPlayer = new YT.Player('ytplayer', {
+    width: '200',
+    height: '200',
+    videoId: YT_ID,
+    playerVars: {
+      autoplay: 0, controls: 0, disablekb: 1, fs: 0, playsinline: 1,
+      loop: 1, playlist: YT_ID, rel: 0, modestbranding: 1, iv_load_policy: 3
+    },
+    events: {
+      onReady: function(e){
+        ytReady = true;
+        try { e.target.setVolume(100); } catch (err) {}
+        if (ytWanted && musicOn) ytPlay();
+      },
+      onStateChange: function(e){
+        ytPlaying = (e.data === 1);
+      }
+    }
+  });
+}
+
+function ytPlay(){
+  ytWanted = true;
+  if (!ytReady || !ytPlayer) return;
+  try {
+    ytPlayer.unMute();
+    ytPlayer.setVolume(100);
+    ytPlayer.playVideo();
+  } catch (err) {}
+}
+
+function ytPause(){
+  if (!ytReady || !ytPlayer) return;
+  try { ytPlayer.pauseVideo(); } catch (err) {}
+}
+
+function initAudio(){
+  document.getElementById('mute').classList.add('on');
+  paintMute();
+  ytWanted = true;
+  if (ytReady) { if (musicOn) ytPlay(); } else ytBuild();
+}
+
 function toggleMute(){
   musicOn = !musicOn;
-  if (master) master.gain.setTargetAtTime(musicOn ? 0.55 : 0, actx.currentTime, 0.08);
   paintMute();
+  if (musicOn) ytPlay(); else ytPause();
 }
 
 document.getElementById('mute').addEventListener('click', function(){
   initAudio();
   toggleMute();
 });
+
+window.onYouTubeIframeAPIReady = ytBuild;
+
+(function(){
+  var s = document.createElement('script');
+  s.src = 'https://www.youtube.com/iframe_api';
+  s.async = true;
+  document.head.appendChild(s);
+})();
+
+document.addEventListener('pointerdown', function(){
+  if (!ytWanted || !ytReady || !musicOn || ytPlaying) return;
+  ytPlay();
+}, true);
 
 function norm(s){
   return String(s).trim().toLowerCase().replace(/[\u0660-\u0669]/g, function(d){ return d.charCodeAt(0) - 0x660; });
