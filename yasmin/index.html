@@ -575,7 +575,6 @@ textarea:focus{border-color:var(--rose);box-shadow:0 0 0 4px rgba(255,135,181,.1
           <h3>بقالنا مع بعض</h3>
           <p class="ghint">وكل ثانية منهم بتفرق معايا.</p>
           <p class="ftext" id="ftext"></p>
-          <button class="cta" id="bfin" type="button">شوفي صورنا</button>
         </section>
       </div>
     </section>
@@ -1741,9 +1740,6 @@ for (var gn = 1; gn <= 5; gn++){
     if (btn) btn.addEventListener("click", function(){ startLevel(idx + 1); });
   })(gn);
 }
-$("bfin").addEventListener("click", function(){
-  document.getElementById("photos").scrollIntoView({behavior: reduce ? "auto" : "smooth", block:"start"});
-});
 
 /* ظهور الأقسام + شريط التنقل */
 function observeReveals(){
